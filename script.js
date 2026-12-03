@@ -1,3 +1,11 @@
+// HELPER ANTI-CACHE UNTUK URL LOKAL
+const CACHE_BUSTER = Date.now();
+function withNoCache(url) {
+  if (!url || /^(https?:|data:|blob:)/i.test(url)) return url;
+  const separator = url.includes("?") ? "&" : "?";
+  return `${url}${separator}v=${CACHE_BUSTER}`;
+}
+
 // 1. OTOMATIS STYLING GAMBAR YANG BELUM ADA MENJADI PLACEHOLDER
 function applyPlaceholder(img) {
   const slot = img.closest(".img-slot");
@@ -11,6 +19,11 @@ function applyPlaceholder(img) {
 }
 
 document.querySelectorAll(".img-slot img").forEach((img) => {
+  const rawSrc = img.getAttribute("src");
+  if (rawSrc && !/^(https?:|data:|blob:)/i.test(rawSrc) && !rawSrc.includes("v=")) {
+    img.src = withNoCache(rawSrc);
+  }
+
   if (img.complete && img.naturalWidth === 0) {
     applyPlaceholder(img);
   } else {
@@ -140,9 +153,9 @@ const GAMES_DATA = [
     desc: "An assembly-inspired programming puzzle game where you manipulate data streams using modular logic commands to solve algorithmic challenges.",
     coverImg: "Image/modulo-cover.png",
     coverPlaceholder: "Placeholder: Modulo WebGL Cover",
-    charImg: "Image/modulo-chars.png",
+    charImg: "Image/MC.png",
     charPlaceholder: "Placeholder: Modulo Visual Assets",
-    iframeSrc: "BuildModuloWeb/index.html",
+    iframeSrc: "BuildModuloWeb/index.html?v=2",
     meta: "Playable · Programming puzzle game"
   },
   {
@@ -153,7 +166,7 @@ const GAMES_DATA = [
     desc: "A minimalist rhythm-driven endless runner featuring gravity-flip mechanics and tempo-escalating audio.",
     coverImg: "Image/terminaldash-cover.png",
     coverPlaceholder: "Placeholder: Terminal-Dash Cover (16:9)",
-    charImg: "Image/terminaldash-chars.png",
+    charImg: "Image/terminaldash-about.png",
     charPlaceholder: "Placeholder: Terminal-Dash Visuals",
     iframeSrc: "terminal-dash/index.html",
     meta: "Playable · Rhythm endless runner"
@@ -166,7 +179,7 @@ const GAMES_DATA = [
     desc: "A fast-paced arcade reflex game where you race against time to catch falling coins while dodging hazards and racking up combo multipliers.",
     coverImg: "Image/catchacoin-cover.png",
     coverPlaceholder: "Placeholder: Catch a Coin Cover (16:9)",
-    charImg: "Image/catchacoin-chars.png",
+    charImg: "Image/catchacoin.png",
     charPlaceholder: "Placeholder: Catch a Coin Visuals",
     iframeSrc: "catch-a-coin/index.html",
     meta: "Playable · Arcade reflex game"
@@ -234,7 +247,7 @@ if (gameTitleEl) {
       if (oldLabel) oldLabel.remove();
     }
     imgEl.dataset.placeholder = placeholderText;
-    imgEl.src = encodeURI(src);
+    imgEl.src = withNoCache(encodeURI(src));
 
     if (imgEl.complete && imgEl.naturalWidth === 0) {
       applyPlaceholder(imgEl);
@@ -305,7 +318,7 @@ if (gameTitleEl) {
 
     // Mode Video Mockup (Project Peron-B)
     if (!current.iframeSrc && current.videoSrc) {
-      gameMockupVideo.src = encodeURI(current.videoSrc);
+      gameMockupVideo.src = withNoCache(encodeURI(current.videoSrc));
       gameMediaBox.hidden = true;
       gameVideoBox.hidden = false;
       gameMockupVideo.play().catch(() => {});
@@ -324,10 +337,10 @@ if (gameTitleEl) {
       return;
     }
 
-    const encodedPath = encodeURI(current.iframeSrc);
+    const encodedPath = withNoCache(encodeURI(current.iframeSrc));
 
     try {
-      const res = await fetch(encodedPath, { method: "HEAD" });
+      const res = await fetch(encodedPath, { method: "HEAD", cache: "no-store" });
       if (!res.ok) {
         alert(
           `File game tidak ditemukan di path:\n"${current.iframeSrc}" (HTTP ${res.status})\n\nPastikan nama folder & file index.html build-nya persis sama.`
