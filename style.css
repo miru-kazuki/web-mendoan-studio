@@ -611,7 +611,7 @@ body {
 }
 
 .project-card--upcoming .project-card-frame::after {
-  content: "UPCOMING";
+  content: "COMING SOON";
   position: absolute;
   inset: 0;
   z-index: 3;
