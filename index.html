@@ -27,7 +27,14 @@
         <img class="site-logo" src="Image/logo.png" alt="Logo" width="46" height="46" data-placeholder="LOGO">
       </div>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
+
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="siteNav">
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+    </button>
+
+    <nav class="site-nav" id="siteNav" aria-label="Main navigation">
       <a href="index.html" class="nav-highlight is-current">About</a>
       <a href="#portfolio">Portfolio</a>
       <a href="#projects">Projects</a>
@@ -167,7 +174,7 @@
       </article>
 
       <!-- Project Card 3 -->
-       <article class="project-card">
+      <article class="project-card">
         <div class="project-card-top">
           <h3>Terminal-Dash</h3>
           <span class="status-badge status-badge--playable">Playable</span>
@@ -180,7 +187,7 @@
       </article>
 
       <!-- Project Card 4 -->
-       <article class="project-card">
+      <article class="project-card">
         <div class="project-card-top">
           <h3>Catch a Coin</h3>
           <span class="status-badge status-badge--playable">Playable</span>
@@ -191,7 +198,6 @@
           </div>
         </a>
       </article>
-      
 
       <!-- Project Card 5 -->
       <article class="project-card project-card--upcoming">
@@ -277,6 +283,43 @@
   <noscript><script src="script.js?v=6"></script></noscript>
   <script>
     AOS.init({ once: true, duration: 600 });
+
+    // Mobile Hamburger Menu Toggle
+    (function () {
+      const navToggle = document.getElementById('navToggle');
+      const siteNav = document.getElementById('siteNav');
+
+      if (!navToggle || !siteNav) return;
+
+      function closeMenu() {
+        siteNav.classList.remove('is-open');
+        navToggle.classList.remove('is-active');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      navToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = siteNav.classList.toggle('is-open');
+        navToggle.classList.toggle('is-active', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      siteNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!siteNav.contains(e.target) && !navToggle.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 720) {
+          closeMenu();
+        }
+      });
+    })();
   </script>
 </body>
 </html>

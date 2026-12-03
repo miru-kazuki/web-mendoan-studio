@@ -26,7 +26,14 @@
         <img class="site-logo" src="Image/logo.png" alt="Logo" width="46" height="46" data-placeholder="LOGO">
       </div>
     </a>
-    <nav class="site-nav" aria-label="Main navigation">
+
+    <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="siteNav">
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+      <span class="hamburger-bar"></span>
+    </button>
+
+    <nav class="site-nav" id="siteNav" aria-label="Main navigation">
       <a href="index.html">About</a>
       <a href="index.html#portfolio">Portfolio</a>
       <a href="index.html#projects">Projects</a>
@@ -128,5 +135,43 @@
     })();
   </script>
   <noscript><script src="script.js?v=6"></script></noscript>
+  <script>
+    // Mobile Hamburger Menu Toggle
+    (function () {
+      const navToggle = document.getElementById('navToggle');
+      const siteNav = document.getElementById('siteNav');
+
+      if (!navToggle || !siteNav) return;
+
+      function closeMenu() {
+        siteNav.classList.remove('is-open');
+        navToggle.classList.remove('is-active');
+        navToggle.setAttribute('aria-expanded', 'false');
+      }
+
+      navToggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        const isOpen = siteNav.classList.toggle('is-open');
+        navToggle.classList.toggle('is-active', isOpen);
+        navToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      siteNav.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', closeMenu);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!siteNav.contains(e.target) && !navToggle.contains(e.target)) {
+          closeMenu();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        if (window.innerWidth > 720) {
+          closeMenu();
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
