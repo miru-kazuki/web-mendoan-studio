@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>TERMINAL DASH</title>
+    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png">
+    <link rel="apple-touch-icon" href="./assets/icon-192.png">
+    <meta name="theme-color" content="#090A0F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+</head>
+<body>
+    <div class="terminal-wrapper">
+        <header>
+            <h1>&gt;_ TERMINAL_DASH</h1>
+            <p class="subtitle desktop-hint">[SPACE / UP] JUMP &nbsp;|&nbsp; [DOWN / S] GRAVITY_FLIP &nbsp;|&nbsp; [ESC] PAUSE</p>
+            <p class="subtitle mobile-hint">TAP SCREEN / BUTTONS TO PLAY &nbsp;|&nbsp; LANDSCAPE RECOMMENDED</p>
+        </header>
+
+        <div class="game-container">
+            <canvas id="board"></canvas>
+
+            <!-- LOGIN SCREEN -->
+            <div id="loginScreen" class="overlay cli-menu hidden">
+                <div class="cli-header">
+                    <span>GUEST@TERMINAL-DASH:~$ ./auth.sh</span>
+                    <span class="status-paused">[AUTH_REQUIRED]</span>
+                </div>
+
+                <div class="login-box">
+                    <h2>// OPERATOR_IDENTIFICATION</h2>
+                    <p>Masukkan codename operator untuk menyimpan progres &amp; leaderboard lokal:</p>
+                    <form id="loginForm" class="login-form">
+                        <span class="prompt-sign">ID &gt;_</span>
+                        <input 
+                            type="text" 
+                            id="playerNameInput" 
+                            maxlength="14" 
+                            placeholder="KETIK NAMA..." 
+                            autocomplete="off" 
+                            required 
+                        />
+                        <button type="submit" class="btn-terminal">[ LOGIN ]</button>
+                    </form>
+                    <p id="loginError" class="error-text hidden">&gt; ERROR: Codename tidak boleh kosong!</p>
+                </div>
+
+                <div class="cli-footer">
+                    <span>TYPE CODENAME &amp; PRESS [LOGIN] TO INITIALIZE SESSION</span>
+                    <span class="blink">_</span>
+                </div>
+            </div>
+
+            <!-- MAIN MENU (CLI TERMINAL STYLE) -->
+            <div id="startScreen" class="overlay cli-menu">
+                <div class="cli-header">
+                    <span id="cliUserPrompt">ROOT@TERMINAL-DASH:~$ ./boot.sh</span>
+                    <span class="status-online">[ONLINE]</span>
+                </div>
+
+                <pre class="ascii-logo">
+ _____ ___ ___ __  __ ___ _  _   _   _      ___   _   ___ _  _ 
+|_   _| __| _ \  \/  |_ _| \| | /_\ | |    |   \ /_\ / __| || |
+  | | | _||   / |\/| || || .` |/ _ \| |__  | |) / _ \\__ \ __ |
+  |_| |___|_|_\_|  |_|___|_|\_/_/ \_\____| |___/_/ \_\___/_||_|
+                </pre>
+
+                <div class="cli-nav" id="menuList">
+                    <div class="menu-item active" data-action="start">
+                        <span class="cursor">&gt;</span> [1] EXECUTE_RUN.EXE <span class="tag">(START)</span>
+                    </div>
+                    <div class="menu-item" data-action="mode">
+                        <span class="cursor">&nbsp;</span> [2] MODE: <span id="modeLabel">ENDLESS (∞)</span> <span class="tag">(CHANGE)</span>
+                    </div>
+                    <div class="menu-item" data-action="song">
+                        <span class="cursor">&nbsp;</span> [3] TRACK: <span id="songLabel">WILLPOWER (128 BPM)</span> <span class="tag">(SELECT)</span>
+                    </div>
+                    <div class="menu-item" data-action="leaderboard">
+                        <span class="cursor">&nbsp;</span> [4] VIEW_LEADERBOARD.DB <span class="tag">(TOP 10)</span>
+                    </div>
+                    <div class="menu-item" data-action="manual">
+                        <span class="cursor">&nbsp;</span> [5] CAT README.TXT <span class="tag">(HOW TO PLAY)</span>
+                    </div>
+                    <div class="menu-item" data-action="switchuser">
+                        <span class="cursor">&nbsp;</span> [6] SWITCH_OPERATOR <span class="tag">(LOGOUT)</span>
+                    </div>
+                </div>
+
+                <!-- Panel Leaderboard (Pop-up) -->
+                <div id="leaderboardBox" class="manual-box leaderboard-box hidden">
+                    <div class="lb-header">
+                        <span>// LOCAL_HIGH_SCORE_DB (TOP 10)</span>
+                        <span id="lbCurrentUserTag">ACTIVE: -</span>
+                    </div>
+                    <div class="lb-scroll">
+                        <table class="lb-table">
+                            <thead>
+                                <tr>
+                                    <th>RANK</th>
+                                    <th>OPERATOR</th>
+                                    <th>MODE</th>
+                                    <th>SCORE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="manual-close-hint">[TAP BOX OR PRESS ESC / ENTER TO CLOSE]</p>
+                </div>
+
+                <!-- Panel Instruksi Tersembunyi (Pop-up) -->
+                <div id="manualBox" class="manual-box hidden">
+                    <p>&gt; [SPACE / W / TAP] : Melompat melewati Firewall merah</p>
+                    <p>&gt; [S / DOWN / FLIP] : Membalik gravitasi (Atas / Bawah)</p>
+                    <p>&gt; [ESC / PAUSE]     : Pause eksekusi program</p>
+                    <p>&gt; [MODES]           : ENDLESS / SYNC_45s &amp; 90s (Win Mode)</p>
+                    <p class="manual-close-hint">[TAP BOX OR PRESS ESC / ENTER TO CLOSE]</p>
+                </div>
+
+                <div class="cli-footer">
+                    <span>TAP OPTION OR USE KEYBOARD [ENTER] TO SELECT</span>
+                    <span class="blink">_</span>
+                </div>
+            </div>
+
+            <!-- PAUSE MENU -->
+            <div id="pauseScreen" class="overlay cli-menu hidden">
+                <div class="cli-header">
+                    <span>ROOT@TERMINAL-DASH:~$ [SUSPENDED]</span>
+                    <span class="status-paused">[PAUSED]</span>
+                </div>
+
+                <div class="pause-title-box">
+                    <h2>// EXECUTION_HALTED</h2>
+                    <p>Proses sementara ditangguhkan. Pilih perintah lanjutan:</p>
+                </div>
+
+                <div class="cli-nav" id="pauseMenuList">
+                    <div class="pause-item active" data-action="continue">
+                        <span class="cursor">&gt;</span> [1] CONTINUE_PROCESS <span class="tag">(RESUME)</span>
+                    </div>
+                    <div class="pause-item" data-action="restart">
+                        <span class="cursor">&nbsp;</span> [2] REBOOT_RUN.EXE <span class="tag">(RESTART)</span>
+                    </div>
+                    <div class="pause-item" data-action="mainmenu">
+                        <span class="cursor">&nbsp;</span> [3] EXIT_TO_TERMINAL <span class="tag">(MAIN MENU)</span>
+                    </div>
+                </div>
+
+                <div class="cli-footer">
+                    <span>TAP OPTION OR PRESS [ESC] TO RESUME</span>
+                    <span class="blink">_</span>
+                </div>
+            </div>
+
+            <!-- END SCREEN (WIN / GAME OVER) -->
+            <div id="endScreen" class="overlay hidden">
+                <h2 id="endTitle">FATAL_ERROR // SYSTEM_CRASHED</h2>
+                <p id="finalScoreText">FINAL SCORE: 0</p>
+                <div class="end-actions" id="endMenuList">
+                    <div class="end-item active" data-action="restart">
+                        <span class="cursor">&gt;</span> [ REBOOT_SYSTEM ]
+                    </div>
+                    <div class="end-item" data-action="mainmenu">
+                        <span class="cursor">&nbsp;</span> [ EXIT_TO_TERMINAL ]
+                    </div>
+                </div>
+                <div class="end-hint">TAP OPTION OR PRESS [ENTER] TO CONFIRM</div>
+            </div>
+        </div>
+
+        <!-- AKSI APLIKASI MOBILE -->
+        <div class="mobile-app-actions" id="mobileAppActions">
+            <button type="button" id="btnInstall" class="app-action-btn install-action" aria-label="Install TERMINAL DASH">[ INSTALL APP ]</button>
+            <button type="button" id="btnFullscreen" class="app-action-btn fullscreen-action" aria-label="Aktifkan fullscreen">[ FULLSCREEN &#x26F6; ]</button>
+        </div>
+
+        <!-- TOUCH CONTROLS UNTUK MOBILE / TABLET -->
+        <div id="mobileControls" class="mobile-controls">
+            <button type="button" id="btnFlip" class="touch-btn flip-btn" aria-label="Flip Gravity">&#8645;</button>
+            <button type="button" id="btnPause" class="touch-btn pause-btn" aria-label="Pause">&#10074;&#10074;</button>
+            <button type="button" id="btnJump" class="touch-btn jump-btn" aria-label="Jump">&#8593;</button>
+        </div>
+    </div>
+
+    <audio id="bgm" preload="auto"></audio>
+
+    <script src="game.js?v=5"></script>
+    <script src="pwa.js?v=1"></script>
+</body>
+</html>
