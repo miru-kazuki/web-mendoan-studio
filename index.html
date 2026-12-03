@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <!-- NAVBAR -->
@@ -19,7 +19,7 @@
       </div>
     </a>
     <nav class="site-nav" aria-label="Main navigation">
-      <a href="#about" class="nav-highlight is-current">About</a>
+      <a href="index.html" class="nav-highlight is-current">About</a>
       <a href="#portfolio">Portfolio</a>
       <a href="#projects">Projects</a>
       <a href="games.html">Games</a>
@@ -120,24 +120,21 @@
     </div>
   </section>
 
-  <!-- PROJECTS (HORIZONTAL SCROLLABLE + BACKGROUND ART) -->
+  <!-- PROJECTS (HORIZONTAL SCROLLABLE) -->
   <section class="projects-section" id="projects" aria-labelledby="projects-title">
     <div class="projects-header">
       <h2 id="projects-title">Projects</h2>
       <div class="projects-nav-btns">
-        <button type="button" class="proj-scroll-btn" id="projPrev" aria-label="Scroll left">←</button>
-        <button type="button" class="proj-scroll-btn" id="projNext" aria-label="Scroll right">→</button>
+        <button type="button" class="proj-scroll-btn" id="projPrev" aria-label="Scroll left">◀</button>
+        <button type="button" class="proj-scroll-btn" id="projNext" aria-label="Scroll right">▶</button>
       </div>
     </div>
 
     <div class="projects-horizontal-track" id="projectsTrack">
       <!-- Project Card 1 -->
       <article class="project-card">
-        <div class="project-card-bg" aria-hidden="true">
-          <img src="Image/damnation-bg-art.png" alt="">
-        </div>
         <div class="project-card-top">
-          <h3>DAMNATION DINER TRUCK</h3>
+          <h3>Damnation Diner Truck</h3>
           <span class="status-badge status-badge--playable">Playable</span>
         </div>
         <a href="games.html?game=damnation" class="project-card-frame">
@@ -149,30 +146,8 @@
 
       <!-- Project Card 2 -->
       <article class="project-card">
-        <div class="project-card-bg" aria-hidden="true">
-          <img src="Image/platformb-bg-art.png" alt="">
-        </div>
         <div class="project-card-top">
-          <h3>PROJECT “PLATFORM-B”</h3>
-          <span class="status-badge status-badge--upcoming">Upcoming</span>
-        </div>
-        <a href="games.html?game=platform-b" class="project-card-frame project-card-frame--split">
-          <div class="img-slot img-slot--card">
-            <img src="Image/peron gameplay.png" alt="Platform-B Gameplay" data-placeholder="Placeholder: Gameplay">
-          </div>
-          <div class="img-slot img-slot--card-side">
-            <img src="Image/peron char.png" alt="Platform-B Character" data-placeholder="Placeholder: Char">
-          </div>
-        </a>
-      </article>
-
-      <!-- Project Card 3 -->
-      <article class="project-card">
-        <div class="project-card-bg" aria-hidden="true">
-          <img src="Image/modulo-bg-art.png" alt="">
-        </div>
-        <div class="project-card-top">
-          <h3>MODULO: THE SOCIAL ALGORITHM</h3>
+          <h3>Modulo: The Social Algorithm</h3>
           <span class="status-badge status-badge--playable">Playable</span>
         </div>
         <a href="games.html?game=modulo" class="project-card-frame">
@@ -182,18 +157,45 @@
         </a>
       </article>
 
-      <!-- Project Card 4 -->
-      <article class="project-card">
-        <div class="project-card-bg" aria-hidden="true">
-          <img src="Image/archive-bg-art.png" alt="">
-        </div>
+      <!-- Project Card 3 -->
+       <article class="project-card">
         <div class="project-card-top">
-          <h3>PROJECT “ARCHIVE-07”</h3>
-          <span class="status-badge status-badge--upcoming">In Concept</span>
+          <h3>Terminal-Dash</h3>
+          <span class="status-badge status-badge--playable">Playable</span>
         </div>
-        <a href="games.html?game=damnation" class="project-card-frame">
+        <a href="games.html?game=terminal-dash" class="project-card-frame">
           <div class="img-slot img-slot--card">
-            <img src="Image/missing-concept.png" alt="Concept Art" data-placeholder="Placeholder: Concept Art #4">
+            <img src="Image/terminaldash-cover.png" alt="Terminal-Dash" data-placeholder="Placeholder: Terminal-Dash">
+          </div>
+        </a>
+      </article>
+
+      <!-- Project Card 4 -->
+       <article class="project-card">
+        <div class="project-card-top">
+          <h3>Catch a Coin</h3>
+          <span class="status-badge status-badge--playable">Playable</span>
+        </div>
+        <a href="games.html?game=catch-a-coin" class="project-card-frame">
+          <div class="img-slot img-slot--card">
+            <img src="Image/catchacoin-cover.png" alt="Catch a Coin" data-placeholder="Placeholder: Catch a Coin">
+          </div>
+        </a>
+      </article>
+      
+
+      <!-- Project Card 5 -->
+      <article class="project-card project-card--upcoming">
+        <div class="project-card-top">
+          <h3>Project Peron-B</h3>
+          <span class="status-badge status-badge--upcoming">Upcoming</span>
+        </div>
+        <a href="games.html?game=platform-b" class="project-card-frame project-card-frame--split">
+          <div class="img-slot img-slot--card">
+            <img src="Image/peron gameplay.png" alt="Platform-B Gameplay" data-placeholder="Placeholder: Gameplay">
+          </div>
+          <div class="img-slot img-slot--card-side">
+            <img src="Image/peron char.png" alt="Platform-B Character" data-placeholder="Placeholder: Char">
           </div>
         </a>
       </article>
@@ -216,6 +218,9 @@
   <!-- SUPPORT US -->
   <section class="support-section" id="support" aria-labelledby="support-title">
     <h2 id="support-title">Support Us!</h2>
+
+    <div class="support-divider" aria-hidden="true"></div>
+
     <div class="support-options" aria-label="Ways to support Mendoan Games">
       <a href="#" class="support-link">
         <div class="img-slot img-slot--support">
@@ -254,7 +259,7 @@
 
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/vanilla-tilt@1.8.1/dist/vanilla-tilt.min.js"></script>
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=6"></script>
   <script>
     AOS.init({ once: true, duration: 600 });
   </script>

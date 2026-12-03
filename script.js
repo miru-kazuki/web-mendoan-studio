@@ -129,7 +129,7 @@ const GAMES_DATA = [
     coverPlaceholder: "Placeholder: Damnation Diner Truck Cover (16:9)",
     charImg: "Image/damnation-chars.png",
     charPlaceholder: "Placeholder: Damnation Character Cast",
-    iframeSrc: "DDT v1.0 webgl/index.html", // Sesuaikan dengan nama folder WebGL build Damnation
+    iframeSrc: "DDT v1.0 webgl/index.html",
     meta: "Playable · Demonic cooking simulator"
   },
   {
@@ -142,20 +142,47 @@ const GAMES_DATA = [
     coverPlaceholder: "Placeholder: Modulo WebGL Cover",
     charImg: "Image/modulo-chars.png",
     charPlaceholder: "Placeholder: Modulo Visual Assets",
-    iframeSrc: "BuildModuloWeb/index.html", // Sesuaikan dengan nama folder WebGL build Modulo
+    iframeSrc: "BuildModuloWeb/index.html",
     meta: "Playable · Programming puzzle game"
   },
   {
+    id: "terminal-dash",
+    title: "TERMINAL-DASH",
+    subtitle: "Playable Web Build",
+    badge: "Playable",
+    desc: "A minimalist rhythm-driven endless runner featuring gravity-flip mechanics and tempo-escalating audio.",
+    coverImg: "Image/terminaldash-cover.png",
+    coverPlaceholder: "Placeholder: Terminal-Dash Cover (16:9)",
+    charImg: "Image/terminaldash-chars.png",
+    charPlaceholder: "Placeholder: Terminal-Dash Visuals",
+    iframeSrc: "terminal-dash/index.html",
+    meta: "Playable · Rhythm endless runner"
+  },
+  {
+    id: "catch-a-coin",
+    title: "CATCH A COIN",
+    subtitle: "Playable Web Build",
+    badge: "Playable",
+    desc: "A fast-paced arcade reflex game where you race against time to catch falling coins while dodging hazards and racking up combo multipliers.",
+    coverImg: "Image/catchacoin-cover.png",
+    coverPlaceholder: "Placeholder: Catch a Coin Cover (16:9)",
+    charImg: "Image/catchacoin-chars.png",
+    charPlaceholder: "Placeholder: Catch a Coin Visuals",
+    iframeSrc: "catch-a-coin/index.html",
+    meta: "Playable · Arcade reflex game"
+  },
+  {
     id: "platform-b",
-    title: "PROJECT “PLATFORM-B”",
-    subtitle: "Game showcase",
+    title: "PROJECT PERON-B",
+    subtitle: "Gameplay Mockup",
     badge: "Upcoming",
     desc: "Trapped in an endless subway station, a college student burdened by lifelong health struggles meets a delinquent companion. As an unfitting pair, they must grow into a profound bond to find a way out.",
     coverImg: "Image/peron gameplay.png",
-    coverPlaceholder: "Placeholder: Platform-B Gameplay",
+    coverPlaceholder: "Placeholder: Peron-B Gameplay",
     charImg: "Image/peron char.png",
-    charPlaceholder: "Placeholder: Platform-B Character",
+    charPlaceholder: "Placeholder: Peron-B Character",
     iframeSrc: "",
+    videoSrc: "Videos/peron-b-mockup.mp4", // <-- Ganti sesuai nama file videomu di folder Videos
     meta: "Upcoming · A story-rich adventure"
   }
 ];
@@ -167,12 +194,15 @@ if (gameTitleEl) {
   let activeGameIdx = GAMES_DATA.findIndex((g) => g.id === requestedId);
   if (activeGameIdx === -1) activeGameIdx = 0;
 
+  const switcherTabsEl = document.getElementById("gameSwitcherTabs");
   const gameSubtitleEl = document.getElementById("gameSubtitle");
   const gameBadgeEl = document.getElementById("gameBadge");
   const gameDescEl = document.getElementById("gameDesc");
   const gameCoverImg = document.getElementById("gameCoverImg");
   const gameCharImg = document.getElementById("gameCharImg");
   const gameIframeBox = document.getElementById("gameIframeBox");
+  const gameVideoBox = document.getElementById("gameVideoBox");
+  const gameMockupVideo = document.getElementById("gameMockupVideo");
   const gameMediaBox = document.getElementById("gameMediaBox");
   const gameIframe = document.getElementById("gameIframe");
   const launchGameBtn = document.getElementById("launchGameBtn");
@@ -184,6 +214,18 @@ if (gameTitleEl) {
   const nextGameMeta = document.getElementById("nextGameMeta");
   const nextGameBtn = document.getElementById("nextGameBtn");
 
+  if (switcherTabsEl) {
+    switcherTabsEl.innerHTML = "";
+    GAMES_DATA.forEach((game, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "game-tab-btn";
+      btn.textContent = game.title;
+      btn.addEventListener("click", () => selectGame(idx, false));
+      switcherTabsEl.appendChild(btn);
+    });
+  }
+
   function resetImgSlot(imgEl, src, placeholderText) {
     const slot = imgEl.closest(".img-slot");
     if (slot) {
@@ -192,7 +234,7 @@ if (gameTitleEl) {
       if (oldLabel) oldLabel.remove();
     }
     imgEl.dataset.placeholder = placeholderText;
-    imgEl.src = src;
+    imgEl.src = encodeURI(src);
 
     if (imgEl.complete && imgEl.naturalWidth === 0) {
       applyPlaceholder(imgEl);
@@ -203,51 +245,107 @@ if (gameTitleEl) {
     const current = GAMES_DATA[idx];
     const next = GAMES_DATA[(idx + 1) % GAMES_DATA.length];
 
+    if (switcherTabsEl) {
+      Array.from(switcherTabsEl.children).forEach((btn, btnIdx) => {
+        btn.classList.toggle("is-active", btnIdx === idx);
+      });
+    }
+
     gameTitleEl.textContent = current.title;
     gameSubtitleEl.textContent = current.subtitle;
     gameBadgeEl.textContent = current.badge;
+    gameBadgeEl.className = `status-badge ${current.iframeSrc ? "status-badge--playable" : "status-badge--upcoming"}`;
     gameDescEl.textContent = current.desc;
     stageBarTag.textContent = current.subtitle;
 
-    resetImgSlot(gameCoverImg, current.coverImg, current.coverPlaceholder);
-    resetImgSlot(gameCharImg, current.charImg, current.charPlaceholder);
+    // Reset iframe & video sebelum tombol Play diklik
+    gameIframe.removeAttribute("src");
+    gameIframeBox.hidden = true;
+
+    if (gameMockupVideo && gameVideoBox) {
+      gameMockupVideo.pause();
+      gameMockupVideo.removeAttribute("src");
+      gameMockupVideo.load();
+      gameVideoBox.hidden = true;
+    }
+
+    gameMediaBox.hidden = false;
 
     if (current.iframeSrc) {
-      gameIframe.src = current.iframeSrc;
-      gameIframeBox.hidden = false;
-      gameMediaBox.hidden = true;
+      launchBtnLabel.textContent = "Play game";
+    } else if (current.videoSrc) {
+      launchBtnLabel.textContent = "Watch mockup";
     } else {
-      gameIframe.src = "about:blank";
-      gameIframeBox.hidden = true;
-      gameMediaBox.hidden = false;
-      launchBtnLabel.textContent = current.badge === "Playable" ? "Play showcase" : "Preview trailer";
+      launchBtnLabel.textContent = "Upcoming showcase";
     }
+
+    resetImgSlot(gameCoverImg, current.coverImg, current.coverPlaceholder);
+    resetImgSlot(gameCharImg, current.charImg, current.charPlaceholder);
 
     resetImgSlot(nextGameThumb, next.coverImg, `Placeholder: ${next.title}`);
     nextGameTitle.textContent = next.title;
     nextGameMeta.textContent = next.meta;
   }
 
-  renderGame(activeGameIdx);
-
-  nextGameBtn.addEventListener("click", () => {
-    activeGameIdx = (activeGameIdx + 1) % GAMES_DATA.length;
+  function selectGame(idx, shouldScrollTop = true) {
+    activeGameIdx = idx;
     const newUrl = `${window.location.pathname}?game=${GAMES_DATA[activeGameIdx].id}`;
     window.history.replaceState({}, "", newUrl);
     renderGame(activeGameIdx);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (shouldScrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  renderGame(activeGameIdx);
+
+  // Tombol Play / Watch Mockup di tengah stage
+  launchGameBtn.addEventListener("click", async () => {
+    const current = GAMES_DATA[activeGameIdx];
+
+    // Mode Video Mockup (Project Peron-B)
+    if (!current.iframeSrc && current.videoSrc) {
+      gameMockupVideo.src = encodeURI(current.videoSrc);
+      gameMediaBox.hidden = true;
+      gameVideoBox.hidden = false;
+      gameMockupVideo.play().catch(() => {});
+      return;
+    }
+
+    if (!current.iframeSrc) {
+      alert(`${current.title} masih dalam tahap pengembangan (Upcoming).`);
+      return;
+    }
+
+    if (window.location.protocol === "file:") {
+      alert(
+        "WebGL tidak bisa dijalankan langsung dari file://.\nBuka project ini lewat Local Server (contoh: klik kanan -> Open with Live Server di VS Code)."
+      );
+      return;
+    }
+
+    const encodedPath = encodeURI(current.iframeSrc);
+
+    try {
+      const res = await fetch(encodedPath, { method: "HEAD" });
+      if (!res.ok) {
+        alert(
+          `File game tidak ditemukan di path:\n"${current.iframeSrc}" (HTTP ${res.status})\n\nPastikan nama folder & file index.html build-nya persis sama.`
+        );
+        return;
+      }
+    } catch (err) {
+      // Abaikan jika server lokal tidak mendukung HEAD, lanjut muat iframe
+    }
+
+    gameIframe.src = encodedPath;
+    gameMediaBox.hidden = true;
+    gameIframeBox.hidden = false;
+    gameIframe.focus();
   });
 
-  launchGameBtn.addEventListener("click", () => {
-    const current = GAMES_DATA[activeGameIdx];
-    if (!current.iframeSrc) {
-      const playableIdx = GAMES_DATA.findIndex((g) => g.iframeSrc);
-      if (playableIdx !== -1) {
-        activeGameIdx = playableIdx;
-        const newUrl = `${window.location.pathname}?game=${GAMES_DATA[activeGameIdx].id}`;
-        window.history.replaceState({}, "", newUrl);
-        renderGame(activeGameIdx);
-      }
-    }
+  // Tombol Next in Portfolio
+  nextGameBtn.addEventListener("click", () => {
+    selectGame((activeGameIdx + 1) % GAMES_DATA.length, true);
   });
 }

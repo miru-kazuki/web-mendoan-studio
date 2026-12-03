@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catch the Coin — Final Web Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div>
+        <h1>🪙 CATCH THE COIN</h1>
+        <p class="subtitle">Tangkap 10 coin sebelum waktunya habis!</p>
+      </div>
+      <div class="hud" aria-live="polite">
+        <div class="stat">
+          <small>Score</small>
+          <strong id="score">0 / 10</strong>
+        </div>
+        <div class="stat" id="timerStat">
+          <small>Time</small>
+          <strong id="timer">60</strong>
+        </div>
+      </div>
+    </header>
+
+    <canvas id="gameCanvas" width="800" height="450" aria-label="Area permainan Catch the Coin"></canvas>
+
+    <div class="controls">
+      <span>Kontrol: <b>WASD</b> / <b>Panah</b> untuk bergerak &bull; <b>R</b> untuk restart</span>
+      <button class="secondary" id="restartButton" type="button">↻ Restart</button>
+    </div>
+  </main>
+
+  <section class="overlay" id="startScreen">
+    <div class="panel">
+      <h2>🪙 Catch the Coin</h2>
+      <p>Kumpulkan <b>10 coin</b> dalam waktu <b>60 detik</b>. Gunakan tombol <b>WASD</b> atau <b>Panah</b> untuk menggerakkan karakter.</p>
+      <div class="actions">
+        <button id="startButton" type="button">▶ START GAME</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="overlay hidden" id="endScreen">
+    <div class="panel">
+      <h2 id="endTitle">Game Over!</h2>
+      <p id="endMessage">Waktu habis.</p>
+      <div class="actions">
+        <button id="playAgainButton" type="button">↻ PLAY AGAIN</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="game.js"></script>
+</body>
+</html>
